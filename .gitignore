@@ -27,3 +27,7 @@ _testmain.go
 .vscode
 result
 /machineid
+/bin
+bin/
+.agents/
+skills/
