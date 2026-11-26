@@ -27,6 +27,7 @@ _testmain.go
 .vscode
 result
 /machineid
+/machineid-garble
 /bin
 bin/
 .agents/
