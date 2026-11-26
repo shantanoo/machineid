@@ -24,7 +24,8 @@ const usageStr = `
 Usage: machineid [options]
 
 Options:
-  --appid    <AppID>    Protect machine id by hashing it together with an app id.
+  --id       <ID>       Machine id. Optional.
+  --appid    <AppID>    Protect machine id by hashing it together with an app id. Mandatory if --id is passed.
 
 Try:
   machineid
@@ -37,21 +38,29 @@ func usage() {
 
 func main() {
 	var appID string
-	flag.StringVar(&appID, "appid", "", "Protect machine id by hashing it together with an app id.")
+	var id string
+	flag.StringVar(&appID, "appid", "", "Protect machine id by hashing it together with an app id. Mandatory if --id is passed.")
+	flag.StringVar(&id, "id", "", "Machine id. Optional.")
 
 	log.SetFlags(0)
-	flag.Usage = usage
+	// flag.Usage = usage
 	flag.Parse()
 
-	var id string
+	var ret string
 	var err error
-	if appID != "" {
-		id, err = machineid.ProtectedID(appID, "")
-	} else {
-		id, err = machineid.ID()
+	switch {
+	case id != "" && appID != "":
+		ret, err = machineid.ProtectedID(appID, id)
+	case id != "" && appID == "":
+		err = fmt.Errorf("Missing appID")
+	case id == "" && appID != "":
+		ret, err = machineid.ProtectedID(appID, "")
+	case id == "" && appID == "":
+		ret, err = machineid.ID()
+
 	}
 	if err != nil {
 		log.Fatalf("Failed to read machine id with error: %s\n", err)
 	}
-	fmt.Println(id)
+	fmt.Println(ret)
 }
